@@ -133,12 +133,14 @@ def icon_flame(d, x, y, s):
 def draw_jet_scene(d, x0, y0, x1, y1):
     """F-16 going down over the strait, drone boat below, inside the box."""
     d.rectangle([x0, y0, x1, y1], fill=SKY)
-    # sun
+    # sun with a soft halo ring
+    d.ellipse([x0 + 12, y0 + 10, x0 + 58, y0 + 56], outline=(240, 205, 90), width=3)
     d.ellipse([x0 + 18, y0 + 16, x0 + 52, y0 + 50], fill=GOLD)
-    # smoke trail from the jet (descending, left to right)
+    # smoke trail from the jet (descending, left to right), fading out
     for i, (sx, sy, sr) in enumerate(((x0 + 40, y0 + 96, 10), (x0 + 78, y0 + 112, 13),
                                       (x0 + 116, y0 + 128, 16), (x0 + 152, y0 + 142, 19))):
-        d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(150, 150, 150))
+        shade = 150 + i * 14
+        d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(shade, shade, shade))
     # jet: nose right, diving down-right; fuselage + wings + tail
     nose = (x1 - 34, y0 + 168)
     tail = (x0 + 168, y0 + 128)
@@ -157,6 +159,8 @@ def draw_jet_scene(d, x0, y0, x1, y1):
     # sea
     sea_y = y0 + 216
     d.rectangle([x0, sea_y, x1, y1], fill=SEA)
+    # horizon highlight where sky meets sea
+    d.line([x0, sea_y, x1, sea_y], fill=(190, 220, 238), width=2)
     # waves
     for wy in (sea_y + 26, sea_y + 52, sea_y + 78):
         for wx in range(x0 + 8, x1 - 20, 52):
@@ -167,7 +171,13 @@ def draw_jet_scene(d, x0, y0, x1, y1):
     d.rectangle([bx0 + 34, by0 - 16, bx0 + 62, by0], fill=(240, 240, 235))
     d.line([bx0 + 48, by0 - 16, bx0 + 48, by0 - 34], fill=(30, 42, 58), width=3)
     d.ellipse([bx0 + 44, by0 - 40, bx0 + 52, by0 - 32], fill=RED)
-    d.text((bx0 + 6, by0 + 28), "DRONE BOAT", font=SANS_BOLD(14), fill=(255, 255, 255))
+    # caption chip for the boat: a dark bar so the label reads over the waves
+    label = "DRONE BOAT"
+    lf = SANS_BOLD(14)
+    lw = d.textlength(label, font=lf)
+    cx0, cy0 = bx0 + 2, by0 + 28
+    d.rectangle([cx0 - 4, cy0 - 3, cx0 + lw + 6, cy0 + 19], fill=(30, 42, 58))
+    d.text((cx0, cy0), label, font=lf, fill=(255, 255, 255))
     # PILOT SAFE badge
     bx, by, br = x1 - 60, y0 + 62, 46
     d.ellipse([bx - br, by - br, bx + br, by + br], fill=GOLD, outline=(255, 255, 255), width=4)
