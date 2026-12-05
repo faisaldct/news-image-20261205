@@ -6,11 +6,22 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 
-copyFileSync(new URL('./entry.png', import.meta.url), join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'entry.png'));
+// The output dir may not exist yet (a fresh $MAKEFUN_OUTPUT_DIR): make it
+// before copying, so the entry works with no mkdir step from the caller.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+mkdirSync(outDir, { recursive: true });
+copyFileSync(new URL('./entry.png', import.meta.url), join(outDir, 'entry.png'));
+
+// Confirm the copy landed, so a silent failure never passes as a run.
+const outFile = join(outDir, 'entry.png');
+if (!existsSync(outFile)) {
+  console.error(`main.ts: copy failed, ${outFile} is missing`);
+  process.exit(1);
+}
 
 // The gate's limits (reference/gate.json). The gate refuses a picture past them, not this program, which copies it
 // either way; it names on stderr each limit entry.png is past, so a local run shows it before you submit.

@@ -224,6 +224,10 @@ def build():
 
     # lead illustration (right column)
     draw_jet_scene(d, 652, 184, 984, 500)
+    # caption under the illustration, right-aligned to the picture box
+    cap = "Illustration: an F-16 over the Strait of Hormuz."
+    cw = d.textlength(cap, font=SANS_REG(13))
+    d.text((984 - cw, 504), cap, font=SANS_REG(13), fill=GRAY)
 
     # rule under lead
     d.line([40, 522, 984, 522], fill=INK, width=3)
